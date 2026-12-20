@@ -1,0 +1,96 @@
+name: Build OmniSpace RP2040 Zero
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'keyboards/handwired/omnispace/**'
+      - 'OmniSpace_QMK/keyboards/handwired/omnispace/**'
+      - '.github/workflows/build.yaml'
+  pull_request:
+    paths:
+      - 'keyboards/handwired/omnispace/**'
+      - 'OmniSpace_QMK/keyboards/handwired/omnispace/**'
+      - '.github/workflows/build.yaml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Install RP2040 build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc-arm-none-eabi libnewlib-arm-none-eabi \
+            libstdc++-arm-none-eabi-dev libstdc++-arm-none-eabi-newlib \
+            build-essential git python3-venv
+
+      - name: Prepare QMK firmware
+        shell: bash
+        run: |
+          set -euo pipefail
+          keyboard="keyboards/handwired/omnispace"
+          if [[ -d "$GITHUB_WORKSPACE/quantum" && -f "$GITHUB_WORKSPACE/Makefile" ]]; then
+            qmk_root="$GITHUB_WORKSPACE"
+            test -f "$qmk_root/$keyboard/keyboard.json"
+            git -C "$qmk_root" submodule update --init --recursive
+          else
+            if [[ -f "$GITHUB_WORKSPACE/$keyboard/keyboard.json" ]]; then
+              source="$GITHUB_WORKSPACE/$keyboard"
+            elif [[ -f "$GITHUB_WORKSPACE/OmniSpace_QMK/$keyboard/keyboard.json" ]]; then
+              source="$GITHUB_WORKSPACE/OmniSpace_QMK/$keyboard"
+            else
+              echo "::error::OmniSpace keyboard.json not found. Extract the project into the repository."
+              exit 1
+            fi
+            qmk_root="$RUNNER_TEMP/qmk_firmware"
+            git clone --depth 1 --recurse-submodules --shallow-submodules \
+              https://github.com/qmk/qmk_firmware.git "$qmk_root"
+            mkdir -p "$qmk_root/$keyboard"
+            cp -a "$source/." "$qmk_root/$keyboard/"
+          fi
+          echo "QMK_HOME=$qmk_root" >> "$GITHUB_ENV"
+          git -C "$qmk_root" rev-parse HEAD
+
+      - name: Install QMK CLI
+        shell: bash
+        run: |
+          python3 -m venv "$RUNNER_TEMP/qmk_venv"
+          source "$RUNNER_TEMP/qmk_venv/bin/activate"
+          python -m pip install --upgrade pip
+          python -m pip install qmk -r "$QMK_HOME/requirements.txt"
+          echo "$RUNNER_TEMP/qmk_venv/bin" >> "$GITHUB_PATH"
+
+      - name: Compile OmniSpace
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$QMK_HOME"
+          qmk compile -kb handwired/omnispace -km default
+
+      - name: Collect UF2 firmware
+        shell: bash
+        run: |
+          set -euo pipefail
+          file="$QMK_HOME/handwired_omnispace_default.uf2"
+          test -s "$file"
+          mkdir -p "$GITHUB_WORKSPACE/firmware"
+          cp "$file" "$GITHUB_WORKSPACE/firmware/OmniSpace.uf2"
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: OmniSpace-RP2040-Zero
+          path: firmware/OmniSpace.uf2
+          if-no-files-found: error
+          retention-days: 30
