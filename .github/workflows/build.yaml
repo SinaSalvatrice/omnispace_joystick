@@ -4,11 +4,13 @@ on:
   workflow_dispatch:
   push:
     paths:
+      - 'keyboards/omnispace/**'
       - 'keyboards/handwired/omnispace/**'
       - 'OmniSpace_QMK/keyboards/handwired/omnispace/**'
       - '.github/workflows/build.yaml'
   pull_request:
     paths:
+      - 'keyboards/omnispace/**'
       - 'keyboards/handwired/omnispace/**'
       - 'OmniSpace_QMK/keyboards/handwired/omnispace/**'
       - '.github/workflows/build.yaml'
@@ -49,6 +51,8 @@ jobs:
               source="$GITHUB_WORKSPACE/$keyboard"
             elif [[ -f "$GITHUB_WORKSPACE/OmniSpace_QMK/$keyboard/keyboard.json" ]]; then
               source="$GITHUB_WORKSPACE/OmniSpace_QMK/$keyboard"
+            elif [[ -f "$GITHUB_WORKSPACE/keyboards/omnispace/keyboard.json" ]]; then
+              source="$GITHUB_WORKSPACE/keyboards/omnispace"
             else
               echo "::error::OmniSpace keyboard.json not found. Extract the project into the repository."
               exit 1

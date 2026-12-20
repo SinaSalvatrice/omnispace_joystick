@@ -3,6 +3,9 @@ set -euo pipefail
 base="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 qmk_root="${1:-$HOME/qmk_firmware}"
 src="$base/keyboards/handwired/omnispace"
+if [[ ! -f "$src/keyboard.json" && -f "$base/keyboards/omnispace/keyboard.json" ]]; then
+    src="$base/keyboards/omnispace"
+fi
 dst="$qmk_root/keyboards/handwired/omnispace"
 command -v qmk >/dev/null || { echo "QMK CLI fehlt. In QMK MSYS starten."; exit 1; }
 [[ -d "$qmk_root/quantum" ]] || { echo "QMK-Ordner nicht gefunden: $qmk_root"; exit 1; }
