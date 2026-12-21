@@ -235,7 +235,7 @@ void raw_hid_receive(uint8_t *d, uint8_t len) {
             }
             uint32_t gpio_mask = 0;
             for (uint8_t i = 0; i < 30; ++i) {
-                if (readPin(all_gpios[i])) gpio_mask |= (1u << i);
+                if (gpio_read_pin(all_gpios[i])) gpio_mask |= (1u << i);
             }
             put16(o + 8, (uint16_t)(gpio_mask & 0xFFFFu));
             put16(o + 10, (uint16_t)(gpio_mask >> 16));
@@ -244,7 +244,7 @@ void raw_hid_receive(uint8_t *d, uint8_t len) {
             put16(o + 15, enc_ccw);
             o[17] = 28; o[18] = 27; o[19] = 29;
             o[20] = 15; o[21] = 12; o[22] = 13;
-            o[23] = 9;  o[24] = 10;
+            o[23] = 10; o[24] = 11;
             break;
         }
         default: r[5]=3; break;
