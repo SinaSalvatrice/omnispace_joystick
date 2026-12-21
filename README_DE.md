@@ -8,11 +8,11 @@ Kein OLED, keine NeoPixel; GP13 ist hier Taste 3, nicht LED-DATA.
 
 | RP2040 Zero (GPIO, nicht physische Pinnummer) | Funktion |
 |---|---|
-| GP26 | X-Achse, Schleifer |
+| GP28 | X-Achse, Schleifer |
 | GP27 | Y-Achse, Schleifer |
-| GP28 | federzentrierte Drehachse, Schleifer (analog) |
+| GP29 | federzentrierte Drehachse, Schleifer (analog) |
 | GP15 | Kopftaster |
-| GP14 | Zusatzbutton 1 |
+| GP12 | Zusatzbutton 1 |
 | GP13 | Zusatzbutton 2 |
 | GP9 | Encoder A |
 | GP10 | Encoder B |
@@ -58,11 +58,11 @@ Windows: Win+R → joy.cpl → OmniSpace → Eigenschaften.
 
 | Eingabe | Werkseinstellung |
 |---|---|
-| GP26 / X | X (Bank 0), Rx (Bank 1) |
+| GP28 / X | X (Bank 0), Rx (Bank 1) |
 | GP27 / Y | Y (Bank 0), Ry (Bank 1) |
-| GP28 / Twist | Z (Bank 0), Rz (Bank 1) |
+| GP29 / Twist | Z (Bank 0), Rz (Bank 1) |
 | GP15 | Joystick-Button 1 |
-| GP14 | Joystick-Button 2 |
+| GP12 | Joystick-Button 2 |
 | GP13 | Joystick-Button 3 |
 | Encoder rechts | kurzer Joystick-Button 4 |
 | Encoder links | kurzer Joystick-Button 5 |
