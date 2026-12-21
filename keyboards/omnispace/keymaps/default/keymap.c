@@ -17,7 +17,7 @@ typedef struct {
 #define MAGIC 0x4F530101u
 _Static_assert(sizeof(settings_t) <= EECONFIG_USER_DATA_SIZE, "EEPROM settings too large");
 static settings_t cfg;
-static const pin_t pins[3] = {GP28, GP27, GP29};
+static const pin_t pins[3] = {GP27, GP28, GP29};
 static uint16_t raw[3], filtered[3];
 static int16_t scaled[3];
 static int32_t smooth[3];
@@ -242,7 +242,7 @@ void raw_hid_receive(uint8_t *d, uint8_t len) {
             o[12] = buttons;
             put16(o + 13, enc_cw);
             put16(o + 15, enc_ccw);
-            o[17] = 28; o[18] = 27; o[19] = 29;
+            o[17] = 27; o[18] = 28; o[19] = 29;
             o[20] = 15; o[21] = 12; o[22] = 13;
             o[23] = 10; o[24] = 11;
             break;
