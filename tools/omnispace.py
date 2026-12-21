@@ -51,6 +51,18 @@ class Device:
                 "scaled": struct.unpack_from("<3h", r, 12), "buttons": r[18],
                 "bank": r[19], "cw": struct.unpack_from("<H", r, 20)[0],
                 "ccw": struct.unpack_from("<H", r, 22)[0], "starting": r[24], "ready": r[25]}
+    def pins(self):
+        r = self.request(11)
+        gpio_mask = struct.unpack_from("<I", r, 8)[0]
+        return {"adc": {26 + i: struct.unpack_from("<H", r, 2 * i)[0] for i in range(4)},
+                "gpio_mask": gpio_mask,
+                "gpio": {i: bool((gpio_mask >> i) & 1) for i in range(30)},
+                "buttons": r[12],
+                "cw": struct.unpack_from("<H", r, 13)[0],
+                "ccw": struct.unpack_from("<H", r, 15)[0],
+                "axis_pins": list(r[17:20]),
+                "button_pins": list(r[20:23]),
+                "encoder_pins": list(r[23:25])}
     def axis(self, i):
         return dict(zip(FIELDS, AXIS.unpack_from(self.request(3, bytes([i])), 1)))
     def set_axis(self, i, a):
@@ -91,10 +103,64 @@ def calibrate(d):
     d.request(7)
     print("Kalibrierung gespeichert.")
 
+def monitor_pins(d):
+    import os
+    os.system("")  # Enable ANSI escape sequences on Windows
+    base = d.pins()
+    base_adc = dict(base["adc"])
+    base_gpio = dict(base["gpio"])
+    prev_cw, prev_ccw = base["cw"], base["ccw"]
+    axis_roles = {base["axis_pins"][0]: "X", base["axis_pins"][1]: "Y", base["axis_pins"][2]: "Drehung"}
+    dig_labels = {
+        base["button_pins"][0]: "Kopftaster",
+        base["button_pins"][1]: "Taste 2",
+        base["button_pins"][2]: "Taste 3",
+        base["encoder_pins"][0]: "Encoder A",
+        base["encoder_pins"][1]: "Encoder B",
+    }
+    print("\x1b[2J", end="")
+    while True:
+        s = d.pins()
+        lines = ["OmniSpace Live-Pin-Monitor (Strg+C zum Beenden)", "=" * 54, "Analoge ADC-Pins:"]
+        active_signals = []
+        for pin in (26, 27, 28, 29):
+            val = s["adc"][pin]
+            delta = val - base_adc[pin]
+            bar_len = round(val * 20 / 1023)
+            bar = "#" * bar_len + "." * (20 - bar_len)
+            role = axis_roles.get(pin, "frei")
+            flag = "  <-- SIGNAL" if abs(delta) >= 20 else ""
+            if flag:
+                active_signals.append(f"GP{pin} ({role}, {delta:+d})")
+            lines.append(f"  GP{pin} ({role:<7}): [{bar}] {val:4d} (Delta {delta:+5d}){flag}")
+        lines.append("")
+        lines.append("Digitale Pins (Taster / Encoder):")
+        for pin, label in dig_labels.items():
+            high = s["gpio"][pin]
+            changed = high != base_gpio[pin]
+            state = "HIGH" if high else "LOW "
+            flag = "  <-- SIGNAL" if (not high or changed) else ""
+            if not high:
+                active_signals.append(f"GP{pin} ({label})")
+            lines.append(f"  GP{pin:2d} ({label:<10}): {state}{flag}")
+        other_changed = [f"GP{p}={'H' if s['gpio'][p] else 'L'}" for p in range(26)
+                         if p not in dig_labels and s["gpio"][p] != base_gpio[p]]
+        if other_changed:
+            lines.append("  Weitere geänderte GPIOs: " + ", ".join(other_changed))
+            active_signals.extend(other_changed)
+        enc_note = ""
+        if s["cw"] != prev_cw or s["ccw"] != prev_ccw:
+            enc_note = f"  | Encoder CW:{s['cw']} CCW:{s['ccw']}"
+            prev_cw, prev_ccw = s["cw"], s["ccw"]
+        lines.append("")
+        lines.append("Aktives Signal: " + (", ".join(active_signals) if active_signals else "keins") + enc_note)
+        print("\x1b[H" + "\n".join(l + "\x1b[K" for l in lines) + "\x1b[J", end="", flush=True)
+        time.sleep(0.05)
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
-    for name in ("info","live","calibrate","center","save","defaults","show"):
+    for name in ("info","live","pins","calibrate","center","save","defaults","show"):
         sub.add_parser(name)
     p=sub.add_parser("bank"); p.add_argument("value",type=int,choices=(0,1))
     p=sub.add_parser("axis"); p.add_argument("index",type=int,choices=range(3))
@@ -110,6 +176,7 @@ def main():
         elif args.cmd=="live":
             while True:
                 print(json.dumps(d.live())); time.sleep(.15)
+        elif args.cmd=="pins": monitor_pins(d)
         elif args.cmd=="calibrate": calibrate(d)
         elif args.cmd=="center": d.request(9); print("Mitte neu gesetzt; save zum Speichern.")
         elif args.cmd=="save": d.request(7); print("Gespeichert.")

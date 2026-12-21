@@ -27,6 +27,7 @@ Status 0=OK, 1=ungültiger Parameter, 2=Initialisierung noch nicht abgeschlossen
 | 08 SET_BANK | 0 oder 1 | – |
 | 09 CENTER | – | – |
 | 0A DEFAULTS | – | – |
+| 0B PINS | – | 0..7 ADC GP26..29 4 × u16, 8..11 GPIO0..29 Bitmaske u32 (1=HIGH), 12 Tasterbitmaske, 13..14 CW u16, 15..16 CCW u16, 17..19 Achsen-GPIOs (X,Y,Z), 20..22 Taster-GPIOs, 23..24 Encoder-GPIOs |
 
 Achskonfiguration, relativ zum ersten Byte **nach** dem Index:
 u16 low, u16 center, u16 high, u16 deadzone (ADC-Einheiten), u16 gain (25–300 Prozent), u8 invert (0/1), u8 target Bank 0, u8 target Bank 1. Targets: 0 X, 1 Y, 2 Z, 3 Rx, 4 Ry, 5 Rz, 255 deaktiviert. low < center < high; ADC-Max und Deadzone-Grenzen beachten. Bei mehreren Achsen auf einem Ziel gewinnt der größte Betrag. Unbenutzte Ausgabeachsen = 0.

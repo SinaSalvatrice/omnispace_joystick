@@ -222,6 +222,31 @@ void raw_hid_receive(uint8_t *d, uint8_t len) {
             defaults(); bank=0; first_boot=true; start_time=timer_read32();
             for(uint8_t i=0;i<6;i++) joystick_set_axis(i,0);
             joystick_flush(); break;
+        case 11: { // PINS (live ADC0..3 + GPIO0..29)
+            static const pin_t adc_pins[4] = {GP26, GP27, GP28, GP29};
+            static const pin_t all_gpios[30] = {
+                GP0, GP1, GP2, GP3, GP4, GP5, GP6, GP7, GP8, GP9,
+                GP10, GP11, GP12, GP13, GP14, GP15, GP16, GP17, GP18, GP19,
+                GP20, GP21, GP22, GP23, GP24, GP25, GP26, GP27, GP28, GP29
+            };
+            for (uint8_t i = 0; i < 4; ++i) {
+                int16_t v = analogReadPin(adc_pins[i]);
+                put16(o + 2 * i, v < 0 ? 0 : (uint16_t)v);
+            }
+            uint32_t gpio_mask = 0;
+            for (uint8_t i = 0; i < 30; ++i) {
+                if (readPin(all_gpios[i])) gpio_mask |= (1u << i);
+            }
+            put16(o + 8, (uint16_t)(gpio_mask & 0xFFFFu));
+            put16(o + 10, (uint16_t)(gpio_mask >> 16));
+            o[12] = buttons;
+            put16(o + 13, enc_cw);
+            put16(o + 15, enc_ccw);
+            o[17] = 28; o[18] = 27; o[19] = 29;
+            o[20] = 15; o[21] = 12; o[22] = 13;
+            o[23] = 9;  o[24] = 10;
+            break;
+        }
         default: r[5]=3; break;
     }
     raw_hid_send(r,32);
