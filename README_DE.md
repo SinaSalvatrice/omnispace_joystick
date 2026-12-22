@@ -12,10 +12,10 @@ Kein OLED, keine NeoPixel; GP13 ist hier Taste 3, nicht LED-DATA.
 | GP28 | Y-Achse, Schleifer |
 | GP29 | federzentrierte Drehachse, Schleifer (analog) |
 | GP15 | Kopftaster |
-| GP12 | Zusatzbutton 1 |
-| GP13 | Zusatzbutton 2 |
-| GP9 | Encoder A |
-| GP10 | Encoder B |
+| GP10 | Zusatzbutton 1 |
+| GP11 | Zusatzbutton 2 |
+| GP12 | Encoder A |
+| GP13 | Encoder B |
 | 3V3 | Versorgung der drei analogen Potentiometer |
 | GND | Masse der Potentiometer, Taster und Encoder |
 
@@ -62,8 +62,8 @@ Windows: Win+R → joy.cpl → OmniSpace → Eigenschaften.
 | GP28 / Y | Y (Bank 0), Ry (Bank 1) |
 | GP29 / Twist | Z (Bank 0), Rz (Bank 1) |
 | GP15 | Joystick-Button 1 |
-| GP12 | Joystick-Button 2 |
-| GP13 | Joystick-Button 3 |
+| GP10 | Joystick-Button 2 |
+| GP11 | Joystick-Button 3 |
 | Encoder rechts | kurzer Joystick-Button 4 |
 | Encoder links | kurzer Joystick-Button 5 |
 

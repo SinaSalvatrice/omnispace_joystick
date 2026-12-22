@@ -242,9 +242,12 @@ void raw_hid_receive(uint8_t *d, uint8_t len) {
             o[12] = buttons;
             put16(o + 13, enc_cw);
             put16(o + 15, enc_ccw);
-            o[17] = 27; o[18] = 28; o[19] = 29;
-            o[20] = 15; o[21] = 12; o[22] = 13;
-            o[23] = 10; o[24] = 11;
+            static const pin_t dir_pins[MATRIX_ROWS][MATRIX_COLS] = DIRECT_PINS;
+            static const pin_t enc_a[] = ENCODER_A_PINS;
+            static const pin_t enc_b[] = ENCODER_B_PINS;
+            o[17] = (uint8_t)pins[0]; o[18] = (uint8_t)pins[1]; o[19] = (uint8_t)pins[2];
+            o[20] = (uint8_t)dir_pins[0][0]; o[21] = (uint8_t)dir_pins[0][1]; o[22] = (uint8_t)dir_pins[0][2];
+            o[23] = (uint8_t)enc_a[0]; o[24] = (uint8_t)enc_b[0];
             break;
         }
         default: r[5]=3; break;
