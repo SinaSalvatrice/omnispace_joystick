@@ -6,8 +6,8 @@
   "bootloader": "rp2040",
   "usb": {"vid": "0xCAFE", "pid": "0x3A02", "device_version": "1.0.0"},
   "features": {"encoder": true},
-  "matrix_pins": {"direct": [["GP15", "GP12", "GP13"]]},
-  "encoder": {"rotary": [{"pin_a": "GP10", "pin_b": "GP11", "resolution": 4}]},
+  "matrix_pins": {"direct": [["GP15", "GP10", "GP11"]]},
+  "encoder": {"rotary": [{"pin_a": "GP12", "pin_b": "GP13", "resolution": 4}]},
   "layouts": {"LAYOUT": {"layout": [
     {"label": "Kopftaster", "matrix": [0, 0], "x": 0, "y": 0},
     {"label": "Taste 2", "matrix": [0, 1], "x": 1, "y": 0},
