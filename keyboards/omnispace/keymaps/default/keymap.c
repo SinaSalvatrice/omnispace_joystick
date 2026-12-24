@@ -17,7 +17,7 @@ typedef struct {
 #define MAGIC 0x4F530101u
 _Static_assert(sizeof(settings_t) <= EECONFIG_USER_DATA_SIZE, "EEPROM settings too large");
 static settings_t cfg;
-static const pin_t pins[3] = {GP26, GP27, GP28};
+static const pin_t pins[3] = {GP27, GP28, GP29};
 static uint16_t raw[3], filtered[3];
 static int16_t scaled[3];
 static int32_t smooth[3];
