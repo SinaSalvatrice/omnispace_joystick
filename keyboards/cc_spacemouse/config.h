@@ -1,0 +1,5 @@
+#pragma once
+#define JOYSTICK_BUTTON_COUNT 1
+#define JOYSTICK_AXIS_COUNT 3
+#define JOYSTICK_AXIS_RESOLUTION 10
+#define DEBOUNCE 5
